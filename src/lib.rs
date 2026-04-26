@@ -155,16 +155,16 @@ pub enum Resolution {
 /// let slice = PieSlice::new("Rust", 45.0, Color::Red);
 /// ```
 #[derive(Debug, Clone, PartialEq)]
-pub struct PieSlice<'a> {
+pub struct PieSlice {
     /// The label for this slice
-    label: &'a str,
+    label: String,
     /// The value of this slice (will be converted to percentage)
     value: f64,
     /// The color of this slice
     color: Color,
 }
 
-impl<'a> PieSlice<'a> {
+impl PieSlice {
     /// Creates a new pie slice with the given label, value, and color.
     ///
     /// # Examples
@@ -176,9 +176,9 @@ impl<'a> PieSlice<'a> {
     /// let slice = PieSlice::new("Rust", 45.0, Color::Red);
     /// ```
     #[must_use]
-    pub const fn new(label: &'a str, value: f64, color: Color) -> Self {
+    pub fn new<T: ToString>(label: T, value: f64, color: Color) -> Self {
         Self {
-            label,
+            label: label.to_string(),
             value,
             color,
         }
@@ -186,8 +186,8 @@ impl<'a> PieSlice<'a> {
 
     /// Returns the label of this slice.
     #[must_use]
-    pub const fn label(&self) -> &'a str {
-        self.label
+    pub const fn label(&self) -> &str {
+        self.label.as_str()
     }
 
     /// Returns the value of this slice.
@@ -224,7 +224,7 @@ impl<'a> PieSlice<'a> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct PieChart<'a> {
     /// The slices of the pie chart
-    slices: Vec<PieSlice<'a>>,
+    slices: Vec<PieSlice>,
     /// Optional block to wrap the pie chart
     block: Option<Block<'a>>,
     /// Base style for the entire widget
@@ -291,7 +291,7 @@ impl<'a> PieChart<'a> {
     /// let piechart = PieChart::new(slices);
     /// ```
     #[must_use]
-    pub fn new(slices: Vec<PieSlice<'a>>) -> Self {
+    pub fn new(slices: Vec<PieSlice>) -> Self {
         Self {
             slices,
             ..Default::default()
@@ -312,7 +312,7 @@ impl<'a> PieChart<'a> {
     /// let piechart = PieChart::default().slices(slices);
     /// ```
     #[must_use]
-    pub fn slices(mut self, slices: Vec<PieSlice<'a>>) -> Self {
+    pub fn slices(mut self, slices: Vec<PieSlice>) -> Self {
         self.slices = slices;
         self
     }
